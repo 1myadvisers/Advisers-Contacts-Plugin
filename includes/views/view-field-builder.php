@@ -20,7 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	$notices = array(
 		'fields_saved'   => __( 'Form saved.', 'advisers-contacts' ),
 		'field_added'    => __( 'Field added.', 'advisers-contacts' ),
-		'field_deleted'  => __( 'Field deleted.', 'advisers-contacts' ),
 		'field_restored' => __( 'Field restored.', 'advisers-contacts' ),
 		'preset_applied' => __( 'Lead Generation layout applied.', 'advisers-contacts' ),
 		'error'          => __( 'Something went wrong. Please check your input and try again.', 'advisers-contacts' ),
@@ -42,7 +41,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	?>
 <div class="wrap advc-wrap">
 	<h1><?php esc_html_e( 'Field Builder', 'advisers-contacts' ); ?></h1>
-	<p><?php esc_html_e( 'Build the form your business needs. Drag fields to reorder them, switch them on or off, make them required, set half or full width, and edit labels, placeholders, help text and choices. Any field, including Full Name, Email and Submit, can be deleted and restored later.', 'advisers-contacts' ); ?></p>
+	<p><?php esc_html_e( 'Build the form your business needs. Drag fields to reorder them, switch them on or off, make them required, set half or full width, and edit labels, placeholders, help text and choices. Fields are never deleted: switch a field off to remove it from the form, and switch it back on whenever you need it.', 'advisers-contacts' ); ?></p>
 
 	<?php if ( $notice && isset( $notices[ $notice ] ) ) : ?>
 		<div class="notice <?php echo 'error' === $notice ? 'notice-error' : 'notice-success'; ?> is-dismissible"><p><?php echo esc_html( $notices[ $notice ] ); ?></p></div>
@@ -96,7 +95,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<button type="button" class="button-link advc-field-settings-toggle" aria-expanded="false"><?php esc_html_e( 'Settings', 'advisers-contacts' ); ?></button>
 						<?php endif; ?>
 
-						<button type="submit" form="advc-delete-field-form" name="id" value="<?php echo (int) $field->id; ?>" class="button-link advc-delete-field-link" aria-label="<?php esc_attr_e( 'Delete field', 'advisers-contacts' ); ?>"><span class="dashicons dashicons-trash"></span></button>
 					</div>
 
 					<?php if ( ! $is_submit ) : ?>
@@ -124,11 +122,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</ul>
 
 		<?php submit_button( __( 'Save Form', 'advisers-contacts' ) ); ?>
-	</form>
-
-	<form method="post" action="<?php echo esc_url( $post_url ); ?>" id="advc-delete-field-form" class="advc-confirm-form" data-confirm="field">
-		<input type="hidden" name="action" value="advc_delete_field" />
-		<?php wp_nonce_field( 'advc_field_builder', '_advc_nonce' ); ?>
 	</form>
 
 	<hr />

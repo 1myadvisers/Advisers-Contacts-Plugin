@@ -54,11 +54,9 @@
 			$btn.attr( 'aria-expanded', open ? 'false' : 'true' );
 		} );
 
+		// The only confirm-form left in the builder is the Lead Generation preset.
 		$( document ).on( 'submit', '.advc-confirm-form', function ( e ) {
-			var kind = $( this ).data( 'confirm' );
-			var text = 'preset' === kind ? advcAdmin.i18n.confirmPreset : advcAdmin.i18n.confirmField;
-
-			if ( ! window.confirm( text ) ) {
+			if ( ! window.confirm( advcAdmin.i18n.confirmPreset ) ) {
 				e.preventDefault();
 			}
 		} );

@@ -53,7 +53,6 @@ class ADVC_Admin {
 
 		add_action( 'admin_post_advc_save_field_order', array( $this, 'handle_save_field_order' ) );
 		add_action( 'admin_post_advc_add_field', array( $this, 'handle_add_field' ) );
-		add_action( 'admin_post_advc_delete_field', array( $this, 'handle_delete_field' ) );
 		add_action( 'admin_post_advc_restore_field', array( $this, 'handle_restore_field' ) );
 
 		add_action( 'admin_post_advc_save_page_settings', array( $this, 'handle_save_page_settings' ) );
@@ -114,7 +113,6 @@ class ADVC_Admin {
 				'i18n'    => array(
 					'confirmPreset' => __( 'Switch to the Lead Generation layout? Its fields are enabled and ordered first, and the other built-in fields are switched off (not deleted).', 'advisers-contacts' ),
 					'confirmDelete' => __( 'Delete this submission? This cannot be undone.', 'advisers-contacts' ),
-					'confirmField'  => __( 'Delete this field? This cannot be undone.', 'advisers-contacts' ),
 				),
 			)
 		);
@@ -279,8 +277,12 @@ class ADVC_Admin {
 		$core   = array();
 		$extra  = array();
 
+		// Only the fields that were shown on the edit form are saved, so a
+		// switched-off field that is hidden from the form keeps its stored value.
+		$shown = isset( $_POST['advc_shown'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['advc_shown'] ) ) : array();
+
 		foreach ( $fields as $field ) {
-			if ( in_array( $field->type, array( 'submit', 'file' ), true ) ) {
+			if ( in_array( $field->type, array( 'submit', 'file' ), true ) || ! in_array( $field->field_key, $shown, true ) ) {
 				continue;
 			}
 			$raw = isset( $_POST[ 'advc_field_' . $field->field_key ] ) ? wp_unslash( $_POST[ 'advc_field_' . $field->field_key ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by type in ADVC_Helpers::sanitize_field_value() below; nonce verified above.
@@ -297,7 +299,18 @@ class ADVC_Admin {
 		$existing_extra         = $existing && $existing->field_data ? json_decode( $existing->field_data, true ) : array();
 		$merged_extra           = array_merge( (array) $existing_extra, $extra );
 		$core['field_data']     = wp_json_encode( $merged_extra );
-		$core['lead_score']     = ADVC_Helpers::compute_lead_score( $core, $merged_extra );
+
+		// Score from the stored core columns plus whatever was just edited, so a
+		// core field that was not on the form does not count as empty.
+		$score_core = $core;
+		if ( $existing ) {
+			foreach ( array( 'full_name', 'mobile_number', 'email', 'subject', 'referred_by' ) as $core_key ) {
+				if ( ! isset( $score_core[ $core_key ] ) && isset( $existing->$core_key ) ) {
+					$score_core[ $core_key ] = $existing->$core_key;
+				}
+			}
+		}
+		$core['lead_score'] = ADVC_Helpers::compute_lead_score( $score_core, $merged_extra );
 
 		ADVC_DB::update_submission( $id, $core );
 
@@ -608,23 +621,6 @@ class ADVC_Admin {
 
 		$url = admin_url( 'admin.php?page=advc-field-builder' );
 		$this->redirect_with_notice( $url, is_wp_error( $result ) ? 'error' : 'field_added' );
-	}
-
-	/**
-	 * Delete any field (default or custom) from the form.
-	 * @since 1.0.0
-	 */
-	public function handle_delete_field() {
-		if ( ! current_user_can( advc_get_capability() ) ) {
-			wp_die( esc_html__( 'You do not have permission to do this.', 'advisers-contacts' ) );
-		}
-		check_admin_referer( 'advc_field_builder', '_advc_nonce' );
-
-		$id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
-		ADVC_Fields::delete_field( $id );
-
-		$url = admin_url( 'admin.php?page=advc-field-builder' );
-		$this->redirect_with_notice( $url, 'field_deleted' );
 	}
 
 	/**

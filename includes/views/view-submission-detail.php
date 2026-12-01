@@ -38,6 +38,21 @@ $get_value = function ( $key ) use ( $submission, $extra_data ) {
 	}
 	return isset( $extra_data[ $key ] ) ? $extra_data[ $key ] : '';
 };
+
+/**
+ * Whether a field belongs on this lead's screen. Fields switched off in the
+ * Field Builder are hidden, unless this lead still holds a value for them
+ * (they were enabled when it came in), so old data is never lost from view.
+ *
+ * @param object $field Field row.
+ * @return bool
+ */
+$is_shown = function ( $field ) use ( $get_value ) {
+	if ( in_array( $field->type, array( 'submit', 'file' ), true ) ) {
+		return false;
+	}
+	return (int) $field->is_enabled || '' !== (string) $get_value( $field->field_key );
+};
 ?>
 <div class="wrap advc-wrap">
 	<h1 class="wp-heading-inline">
@@ -112,7 +127,7 @@ $get_value = function ( $key ) use ( $submission, $extra_data ) {
 				<tbody>
 				<?php foreach ( $fields as $field ) : ?>
 					<?php
-					if ( in_array( $field->type, array( 'submit', 'file' ), true ) ) {
+					if ( ! $is_shown( $field ) ) {
 						continue;
 					}
 					$value = $get_value( $field->field_key );
@@ -156,7 +171,7 @@ $get_value = function ( $key ) use ( $submission, $extra_data ) {
 				<table class="form-table">
 					<?php foreach ( $fields as $field ) : ?>
 						<?php
-						if ( in_array( $field->type, array( 'submit', 'file' ), true ) ) {
+						if ( ! $is_shown( $field ) ) {
 							continue;
 						}
 						$value = $get_value( $field->field_key );
@@ -165,6 +180,7 @@ $get_value = function ( $key ) use ( $submission, $extra_data ) {
 						<tr>
 							<th><label for="<?php echo esc_attr( $name ); ?>"><?php echo esc_html( $field->label ); ?></label></th>
 							<td>
+								<input type="hidden" name="advc_shown[]" value="<?php echo esc_attr( $field->field_key ); ?>" />
 								<?php if ( 'textarea' === $field->type ) : ?>
 									<textarea class="large-text" rows="3" id="<?php echo esc_attr( $name ); ?>" name="<?php echo esc_attr( $name ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
 								<?php elseif ( 'checkbox' === $field->type ) : ?>

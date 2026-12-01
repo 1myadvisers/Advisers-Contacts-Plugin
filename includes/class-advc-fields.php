@@ -533,37 +533,6 @@ class ADVC_Fields {
 	}
 
 	/**
-	 * Delete any field — default or custom. Deleting a field only removes
-	 * it from the form/field-builder; the underlying submissions table
-	 * column (for the five core fields) is left untouched, so no data is
-	 * lost and the field can be restored later via restore_field().
-	 *
-	 * @since 1.0.0
-	 * @param int $id Field ID.
-	 * @return bool|WP_Error
-	 */
-	public static function delete_field( $id ) {
-		global $wpdb;
-
-		$id    = (int) $id;
-		$found = false;
-		foreach ( self::get_fields() as $field ) {
-			if ( (int) $field->id === $id ) {
-				$found = true;
-				break;
-			}
-		}
-		if ( ! $found ) {
-			return new WP_Error( 'advc_not_found', __( 'Field not found.', 'advisers-contacts' ) );
-		}
-
-		$wpdb->delete( ADVC_DB::fields_table(), array( 'id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Write to the plugin's own table; the read cache is flushed below.
-		ADVC_DB::flush_cache();
-
-		return true;
-	}
-
-	/**
 	 * Field types the builder can create.
 	 *
 	 * @since 1.3.0

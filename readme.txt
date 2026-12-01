@@ -4,7 +4,7 @@ Tags: contact form, lead generation, form builder, drag and drop, leads
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.9
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Lead generation contact form builder: drag-and-drop fields, lead scoring, UTM tr
 
 == Description ==
 
-Advisers Contacts is a multipurpose contact and lead generation form for any business. Choose the ready-made Lead Generation layout for a digital marketing enquiry form, or build your own from 30 built-in fields. Every field can be reordered, relabeled, resized, switched off, deleted and restored, so the form fits your business instead of the other way round.
+Advisers Contacts is a multipurpose contact and lead generation form for any business. Choose the ready-made Lead Generation layout for a digital marketing enquiry form, or build your own from 30 built-in fields. Every field can be reordered, relabeled, resized and switched on or off, so the form fits your business instead of the other way round.
 
 **Professional form design**
 
@@ -129,7 +129,7 @@ Open Advisers Contacts -> Field Builder and click Apply Lead Generation Layout. 
 
 = Can I remove the default fields? =
 
-Yes. Every field, including Full Name, Mobile Number, Email ID and Submit, can be disabled, reordered, relabeled or deleted from the Field Builder. Deleted default fields can be added back from the "Restore a Default Field" section. If the Submit field is deleted, the form still shows a working submit button.
+Yes. Every field, including Full Name, Mobile Number, Email ID and Submit, can be switched on or off, made required, reordered and relabeled from the Field Builder. Fields are not deleted, so a field you switch off can be switched back on at any time. A field you switched off is hidden from new forms and from lead screens, but leads that already hold a value for it keep showing it.
 
 = Where do uploaded files go? =
 
@@ -152,6 +152,13 @@ Nothing. Deactivating keeps all tables and settings. Data is removed only when y
 Yes. Activate it per site or Network Activate it. Network Activation provisions every existing site and any site created afterwards. Submissions, fields and the Contact Us page are stored separately for each site.
 
 == Changelog ==
+
+= 1.5.1 =
+* Tidied the lead screen template and removed the leftover "delete field" confirmation text. No change to how the plugin behaves.
+
+= 1.5.0 =
+* A lead's detail screen and Edit Submission form now show only the fields that are switched on in the Field Builder. A switched-off field still appears if that lead holds a value for it, so no data is hidden.
+* Fields can no longer be deleted from the Field Builder. Switch a field on or off, or make it required, instead. Existing forms and stored submissions are not changed.
 
 = 1.4.9 =
 * Readme: fixed a stray character that appeared after the shortcode example on the plugin page.
@@ -235,6 +242,12 @@ Yes. Activate it per site or Network Activate it. Network Activation provisions 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Code tidy-up only. No change in behaviour.
+
+= 1.5.0 =
+Cleaner lead screens: unused fields are hidden. Fields are switched on or off in the Field Builder instead of being deleted.
 
 = 1.4.9 =
 Readme formatting fix only. No code changes.
